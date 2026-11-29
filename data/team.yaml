@@ -1,0 +1,24 @@
+# Сотрудники группы: папка с записями -> имя на экране. Новые сотрудники дописываются с экрана «Загрузить звонки».
+# Учебные данные: имена вымышленные. Записи ментора подписаны ролью, без имени.
+employees:
+  ivanova: Иванова Анна
+  kuznetsova: Кузнецова Екатерина
+  petrov: Петров Игорь
+  smirnov: Смирнов Дмитрий
+  mentor: Записи ментора SkyNet
+  belova: Белова Ольга
+  gromov: Громов Павел
+  lebedeva: Лебедева Елена
+# Внутренние ID операторов (как в HR/CRM). Записи ментора — не оператор, ID нет.
+employee_ids:
+  ivanova: OP-104
+  kuznetsova: OP-108
+  petrov: OP-112
+  smirnov: OP-116
+  belova: OP-120
+  gromov: OP-124
+  lebedeva: OP-128
+call_titles:
+  mentor/m1_price_after_promo: «Стоимость после акции»
+  mentor/m2_address: «Трактовка адреса»
+  mentor/m3_good: «Хороший»

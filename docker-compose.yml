@@ -1,0 +1,84 @@
+# Два режима:
+#   docker compose up -d                 — приложение в контейнере, LLM = Ollama на хосте (Mac: Ollama нативно, с Metal)
+#   docker compose --profile gpu up -d   — сервер SkyNet с NVIDIA GPU: Ollama в контейнере + распознавание на CUDA
+# Разбор звонков (ночной пакет): docker compose run --rm worker
+services:
+  app:
+    build: .
+    image: skynet-call-review:latest
+    ports: ["8501:8501"]
+    env_file: [.env]
+    environment:
+      LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}  # не LLM_BASE_URL: compose подставил бы localhost из .env
+    volumes:
+      - ./data:/data            # разборы звонков и журнал решений руководителя
+      - ./calls:/calls:ro       # записи по папкам сотрудников (их текущее хранилище)
+      - models:/models          # кэш моделей распознавания
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  api:  # REST API без интерфейса: Swagger — http://localhost:8000/docs (те же данные, что у интерфейса)
+    image: skynet-call-review:latest
+    ports: ["8000:8000"]
+    env_file: [.env]
+    environment:
+      LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+    volumes:
+      - ./data:/data
+      - ./calls:/calls:ro       # записи демо-набора и новых звонков
+      - models:/models
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on: [app]
+
+  worker:
+    image: skynet-call-review:latest
+    profiles: ["batch"]
+    env_file: [.env]
+    environment:
+      LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}  # не LLM_BASE_URL: compose подставил бы localhost из .env
+      ASR_DEVICE: ${ASR_DEVICE:-cpu}
+    volumes:
+      - ./data:/data
+      - ./calls:/calls:ro
+      - models:/models
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    command: ["python", "-m", "scripts.process_calls", "--src", "/calls", "--skip-existing",
+              "--checklist", "checklists/skynet_mentor.yaml"]
+
+  # ---- сервер с NVIDIA GPU (профиль gpu). На этом ноутбуке не проверялось: здесь нет NVIDIA GPU ----
+  llm:
+    image: ollama/ollama:0.40.18
+    profiles: ["gpu"]
+    volumes: [ollama:/root/.ollama]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NUM_PARALLEL: "4"
+      OLLAMA_FLASH_ATTENTION: "1"
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+  worker-gpu:
+    build: {context: ., dockerfile: Dockerfile.gpu}
+    image: skynet-call-review:gpu
+    profiles: ["gpu"]
+    env_file: [.env]
+    environment:
+      LLM_BASE_URL: http://llm:11434/v1
+      ASR_DEVICE: cuda
+    volumes:
+      - ./data:/data
+      - ./calls:/calls:ro
+      - models:/models
+    depends_on: [llm]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+    command: ["python", "-m", "scripts.process_calls", "--src", "/calls", "--skip-existing", "--workers", "4",
+              "--checklist", "checklists/skynet_mentor.yaml"]
+
+volumes:
+  models:
+  ollama:

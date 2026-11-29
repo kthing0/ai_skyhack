@@ -1,0 +1,650 @@
+source: "Открытый сайт SkyNet (https://skynet.ru)"
+fetched_at: "2026-11-27"
+note: >-
+  Учебная выгрузка для хакатона; цифры сверены со страницами на дату fetched_at.
+  Сайт отдаёт серверный HTML (Vue SSR / vite-plugin-ssr) и встроенный JSON
+  <script id="vite-plugin-ssr_pageContext">. Цены взяты из отрендеренного HTML,
+  структура — из этого JSON. Блоки с "hidden": true и поля, которые на странице
+  не показываются (неактивный middleBlockType), НЕ использовались.
+  Копии страниц: data/raw_skynet/*.html (+ data/raw_skynet/data_price-list.json —
+  прайс оборудования формы заявки, https://skynet.ru/data/price-list.json).
+region_default: "Санкт-Петербург, квартиры (раздел «Для квартиры»)"
+
+# Общие правила для тарифов T-* / Кантри / M-* (блок «инфо» на страницах тарифов):
+# отчётный период 30 дней; при нехватке средств на весь период списание идёт посуточно
+# по «стоимости одного дня»; 10 дней отрицательного баланса -> автоматическая заморозка счёта.
+# «Абонемент» (90/180/365 дней) оплачивается разово и активируется абонентом в Личном кабинете.
+
+tariffs:
+  # ---------- Акционные тарифы «Хочу СкайНэт» (квартиры, СПб) ----------
+  - id: hochu-skynet-100
+    name: "Хочу СкайНэт 100"
+    category: "акционный, квартира"
+    speed_mbps: 100
+    price_month: 325            # цена на карточке тарифа «руб/мес»; отдельной «обычной» цены нет
+    promo:
+      price_month: 325
+      duration: "120 дней (единоразовая активация 1300 руб.); ИВИ и ТВ — 30 дней"
+      conditions: >-
+        Условие активации тарифа — внесение на счёт 1300 руб. Подключение к сети — 0 руб.
+        Безлимитный интернет 100 Мбит/с, период действия 120 дней. Онлайн-кинотеатр ИВИ и
+        цифровое ТВ (пакет «Медиа») — 30 дней, активируются в Личном кабинете. Только для
+        новых абонентов и ранее неподключённых квартир, по ограниченному списку адресов.
+        Не суммируется с другими акциями. Промо-период ИВИ — разово на 1 номер телефона.
+        Тариф доступен для подключения по 30.11.2026 (обновлённый тариф — с 1 по 30 ноября 2026).
+        1 месяц = 30 календарных дней.
+      activation_payment: 1300
+      available_until: "2026-11-30"
+    price_after_promo: null     # не найдено на странице
+    includes:
+      - "Интернет 100 Мбит/с, безлимит"
+      - "Цифровое ТВ (71 цифровой канал, 26 в HD; 22 федеральных канала)"
+      - "Онлайн-кинотеатр ИВИ (30 дней)"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+      - "Бесплатные ремонты, включая возникшие по вине абонента"
+      - "Круглосуточная техподдержка"
+    technology: "Ethernet"
+    external_ip: false          # в списке возможностей не указан
+    connection_fee: 0
+    availability: "Только новые абоненты, ранее неподключённые квартиры, ограниченный список адресов СПб"
+    source_url: "https://skynet.ru/internet/tarify/hochu-skynet-100/"
+    fetched_at: "2026-11-27"
+
+  - id: hochu-skynet-400
+    name: "Хочу СкайНэт 400"
+    category: "акционный, квартира"
+    speed_mbps: 400
+    price_month: 575            # цена на карточке тарифа «руб/мес»; отдельной «обычной» цены нет
+    promo:
+      price_month: 575
+      duration: "120 дней (единоразовая активация 2300 руб.); ИВИ и ТВ — 30 дней"
+      conditions: >-
+        Условие активации тарифа — внесение на счёт 2300 руб. Подключение к сети — 0 руб.
+        Безлимитный интернет до 400 Мбит/с, период действия 120 дней. ИВИ + цифровое ТВ
+        (пакет «Медиа») — 30 дней. Только для новых абонентов и ранее неподключённых квартир,
+        по ограниченному списку адресов Санкт-Петербурга. Не суммируется с другими акциями.
+        Доступен для подключения по 30.11.2026.
+      activation_payment: 2300
+      available_until: "2026-11-30"
+    price_after_promo: null     # не найдено на странице
+    includes:
+      - "Интернет 400 Мбит/с, безлимит"
+      - "Цифровое ТВ (71 цифровой канал, 26 в HD; 22 федеральных канала)"
+      - "Онлайн-кинотеатр ИВИ (30 дней)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+      - "Бесплатные ремонты, включая возникшие по вине абонента"
+    technology: "Ethernet"
+    external_ip: true
+    connection_fee: 0
+    availability: "Только новые абоненты, ранее неподключённые квартиры, ограниченный список адресов СПб"
+    source_url: "https://skynet.ru/internet/tarify/hochu-skynet-400/"
+    fetched_at: "2026-11-27"
+
+  - id: hochu-skynet-1000
+    name: "Хочу СкайНэт 1000"
+    category: "акционный, квартира"
+    speed_mbps: 1000
+    price_month: 540            # цена на карточке тарифа «руб/мес» (дешевле, чем 400 — так на сайте)
+    promo:
+      price_month: 540
+      duration: "100 дней (единоразовая активация 1800 руб.); ИВИ и ТВ — 30 дней"
+      conditions: >-
+        Условие активации тарифа — внесение на счёт 1800 руб. Подключение к сети — 0 руб.
+        Безлимитный интернет 1000 Мбит/с, период действия 100 дней. ИВИ + цифровое ТВ
+        (пакет «Медиа») — 30 дней. Только для новых абонентов и ранее неподключённых квартир,
+        по ограниченному списку адресов. Не суммируется с другими акциями.
+        Доступен для подключения по 30.11.2026.
+      activation_payment: 1800
+      available_until: "2026-11-30"
+    price_after_promo: null     # не найдено на странице
+    includes:
+      - "Интернет 1000 Мбит/с, безлимит"
+      - "Цифровое ТВ (70 цифровых каналов, 25 в HD; 22 федеральных канала)"
+      - "Онлайн-кинотеатр ИВИ (30 дней)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+      - "Бесплатные ремонты, включая возникшие по вине абонента"
+    technology: "PON"
+    external_ip: true
+    connection_fee: 0
+    availability: "Только новые абоненты, ранее неподключённые квартиры, ограниченный список адресов"
+    source_url: "https://skynet.ru/internet/tarify/hochu-skynet-1000/"
+    fetched_at: "2026-11-27"
+
+  # ---------- Базовые тарифы T-* (квартиры, СПб) ----------
+  # На карточках списка /internet/tarify/ показано «от» = цена абонемента на 365 дней.
+  - id: t-100
+    name: "T-100"
+    category: "базовый, квартира"
+    speed_mbps: 100
+    price_month: 850            # одна цена на странице для «T-100» и «T-250»
+    promo: null
+    subscriptions:              # «Абонементы» на странице тарифа
+      - {days: 90,  price_month: 800, one_time_payment: 2400}
+      - {days: 180, price_month: 750, one_time_payment: 4500}
+      - {days: 365, price_month: 700, one_time_payment: 8400}
+    price_after_promo: 850
+    price_per_day: 30
+    includes:
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+      - "Бесплатные ремонты, включая возникшие по вине абонента"
+      - "Дополнительная защита от внешних атак, мониторинг качества соединения"
+    external_ip: false
+    connection_fee: 250         # при сроке обслуживания 30 дней; при 90+ днях — бесплатно
+    connection_fee_note: "250 руб. при сроке 30 дней; при сроке 90 дней и более подключение/переход бесплатны"
+    availability: "Скорость определяется индивидуально в зависимости от адреса и технологии (Ethernet/PON); ограниченный список адресов"
+    listing_price_from: 700     # «от 700 руб/мес» на /internet/tarify/
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-100-t-100-pro-t-250/"
+    fetched_at: "2026-11-27"
+
+  - id: t-250
+    name: "T-250"
+    category: "базовый, квартира"
+    speed_mbps: 250
+    price_month: 850            # одна цена на странице для «T-100» и «T-250»
+    promo: null
+    subscriptions:
+      - {days: 90,  price_month: 800, one_time_payment: 2400}
+      - {days: 180, price_month: 750, one_time_payment: 4500}
+      - {days: 365, price_month: 700, one_time_payment: 8400}
+    price_after_promo: 850
+    price_per_day: 30
+    includes:
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+      - "Бесплатные ремонты, включая возникшие по вине абонента"
+    external_ip: false
+    connection_fee: 250
+    connection_fee_note: "250 руб. при сроке 30 дней; при сроке 90 дней и более подключение/переход бесплатны"
+    availability: "Скорость определяется индивидуально в зависимости от адреса и технологии (Ethernet/PON); ограниченный список адресов"
+    listing_price_from: 700
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-100-t-100-pro-t-250/"
+    fetched_at: "2026-11-27"
+
+  - id: t-100-pro
+    name: "T-100 Pro"
+    category: "базовый, квартира, с внешним IP"
+    speed_mbps: 100
+    price_month: null           # не найдено на странице (помесячная цена не показана, только абонементы)
+    promo: null
+    subscriptions:
+      - {days: 180, price_month: 750, one_time_payment: 4500}
+      - {days: 365, price_month: 700, one_time_payment: 8400}
+    price_after_promo: null     # не найдено на странице
+    price_per_day: 35
+    includes:
+      - "Интернет 100 Мбит/с"
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+    technology: "Ethernet"
+    external_ip: true
+    connection_fee: 0           # «Стоимость подключения или перехода на тариф 0 рублей»
+    availability: "Ограниченный список адресов"
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-100-t-100-pro-t-250/"
+    fetched_at: "2026-11-27"
+
+  - id: t-400
+    name: "T-400"
+    category: "базовый, квартира"
+    speed_mbps: 400
+    price_month: 1700           # одна цена на странице для «T-400» и «T-500»
+    promo: null                 # на карточке списка бейдж «скидка 50%» = абонемент 365 дней (850)
+    subscriptions:
+      - {days: 90,  price_month: 950, one_time_payment: 2850}
+      - {days: 180, price_month: 900, one_time_payment: 5400}
+      - {days: 365, price_month: 850, one_time_payment: 10200}
+    price_after_promo: 1700
+    price_per_day: 60
+    includes:
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+      - "Бесплатные ремонты, включая возникшие по вине абонента"
+    external_ip: true
+    connection_fee: 1500        # при сроке 30 или 90 дней; при 180/365 — бесплатно
+    connection_fee_note: "1500 руб. при сроке 30 или 90 дней; бесплатно при 180 или 365 днях"
+    availability: "Скорость определяется индивидуально в зависимости от адреса и технологии (Ethernet/PON); ограниченный список адресов"
+    listing_price_from: 850
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-400-t-500/"
+    fetched_at: "2026-11-27"
+
+  - id: t-500
+    name: "T-500"
+    category: "базовый, квартира"
+    speed_mbps: 500
+    price_month: 1700
+    promo: null
+    subscriptions:
+      - {days: 90,  price_month: 950, one_time_payment: 2850}
+      - {days: 180, price_month: 900, one_time_payment: 5400}
+      - {days: 365, price_month: 850, one_time_payment: 10200}
+    price_after_promo: 1700
+    price_per_day: 60
+    includes:
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+    external_ip: true
+    connection_fee: 250         # при сроке 30 дней; при 90+ — бесплатно
+    connection_fee_note: "250 руб. при сроке 30 дней; бесплатно при 90 днях и более; переход на T-500 с T-250 или T-1000 — бесплатно"
+    availability: "Скорость определяется индивидуально в зависимости от адреса и технологии (Ethernet/PON); ограниченный список адресов"
+    listing_price_from: 850
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-400-t-500/"
+    fetched_at: "2026-11-27"
+
+  - id: t-800
+    name: "T-800"
+    category: "базовый, квартира"
+    speed_mbps: 800
+    price_month: 2000           # одна цена на странице для «T-800» и «T-1000»
+    promo: null                 # бейдж «скидка 50%» на карточке = абонемент 365 дней (1000)
+    subscriptions:
+      - {days: 90,  price_month: 1100, one_time_payment: 3300}
+      - {days: 180, price_month: 1050, one_time_payment: 6300}
+      - {days: 365, price_month: 1000, one_time_payment: 12000}
+    price_after_promo: 2000
+    price_per_day: 80
+    includes:
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+    external_ip: true
+    connection_fee: 1500
+    connection_fee_note: "1500 руб. при сроке 30 или 90 дней; бесплатно при 180 или 365 днях"
+    availability: "Скорость определяется индивидуально в зависимости от адреса и технологии (Ethernet/PON); ограниченный список адресов"
+    listing_price_from: 1000
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-800-t-1000/"
+    fetched_at: "2026-11-27"
+
+  - id: t-1000
+    name: "T-1000"
+    category: "базовый, квартира"
+    speed_mbps: 1000
+    price_month: 2000
+    promo: null
+    subscriptions:
+      - {days: 90,  price_month: 1100, one_time_payment: 3300}
+      - {days: 180, price_month: 1050, one_time_payment: 6300}
+      - {days: 365, price_month: 1000, one_time_payment: 12000}
+    price_after_promo: 2000
+    price_per_day: 80
+    includes:
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi — бесплатно"
+    external_ip: true
+    connection_fee: 250
+    connection_fee_note: "250 руб. при сроке 30 дней; бесплатно при 90 днях и более; переход на T-1000 с T-250 или T-500 — бесплатно"
+    availability: "Скорость определяется индивидуально в зависимости от адреса и технологии (Ethernet/PON); ограниченный список адресов"
+    listing_price_from: 1000
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-800-t-1000/"
+    fetched_at: "2026-11-27"
+
+  # ---------- Частный дом / дача (Ленобласть) ----------
+  - id: kantri
+    name: "Кантри"
+    category: "частный дом"
+    speed_mbps: 250
+    price_month: 2800
+    promo: null                 # бейдж «скидка 50%» = абонемент 365 дней (1400)
+    subscriptions:
+      - {days: 90,  price_month: 1600, one_time_payment: 4800}
+      - {days: 180, price_month: 1500, one_time_payment: 9000}
+      - {days: 365, price_month: 1400, one_time_payment: 16800}
+    price_after_promo: 2800
+    price_per_day: 100
+    includes:
+      - "Интернет 250 Мбит/с"
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Установка и настройка роутеров Wi-Fi"
+    technology: "оптика (PON)"
+    external_ip: false
+    connection_fee: 1000        # при сроке 90+ дней; на месячном тарифе — 3000
+    connection_fee_note: "1000 руб. при оплате тарифа от 90 дней; 3000 руб. при месячном тарифе; Выборгский район ЛО — 5000 руб."
+    availability: "Частный сектор (ЛО), где построена оптическая сеть"
+    listing_price_from: 1400
+    source_url: "https://skynet.ru/internet-v-chastnyj-dom/tarif-internet-country/"
+    fetched_at: "2026-11-27"
+
+  - id: kantri-pro
+    name: "Кантри Pro"
+    category: "частный дом"
+    speed_mbps: 600             # для Выборгского района — 500 Мбит/с
+    price_month: 3800
+    promo: null
+    subscriptions:
+      - {days: 90,  price_month: 2100, one_time_payment: 6300}
+      - {days: 180, price_month: 2000, one_time_payment: 12000}
+      - {days: 365, price_month: 1900, one_time_payment: 22800}
+    price_after_promo: 3800
+    price_per_day: 140
+    includes:
+      - "Интернет 600 Мбит/с"
+      - "Цифровое ТВ (22 федеральных канала)"
+      - "Внешний IP-адрес"
+      - "Установка и настройка роутеров Wi-Fi"
+    technology: "оптика (PON)"
+    external_ip: true
+    connection_fee: 1000
+    connection_fee_note: "1000 руб. при оплате тарифа от 90 дней; 3000 руб. при месячном тарифе; Выборгский район ЛО — 5000 руб. и скорость 500 Мбит/с"
+    availability: "Частный сектор (ЛО), где построена оптическая сеть"
+    listing_price_from: 1900
+    source_url: "https://skynet.ru/internet-v-chastnyj-dom/tarif-internet-country-pro/"
+    fetched_at: "2026-11-27"
+
+  # ---------- Выборгский район ЛО (отдельные тарифы, страница /vyborg/) ----------
+  - id: vyborg-m-50-m-100
+    name: "М-50 / М-100 (Выборг)"
+    category: "Выборгский район ЛО"
+    speed_mbps: 100
+    speed_options_mbps: [50, 100]   # одна цена на странице для двух тарифов
+    price_month: 600
+    promo: null
+    subscriptions:
+      - {days: 90,  price_month: 550, one_time_payment: 1650}
+      - {days: 180, price_month: 500, one_time_payment: 3000}
+      - {days: 365, price_month: 450, one_time_payment: 5400}
+    price_after_promo: 600
+    price_per_day: 30
+    includes: ["Цифровое ТВ (22 федеральных канала)"]
+    external_ip: false
+    connection_fee: 250
+    availability: "Выборгский район ЛО; для PON нужна аренда или покупка PON-терминала"
+    source_url: "https://skynet.ru/vyborg/m-50-p-100/"
+    fetched_at: "2026-11-27"
+
+  - id: vyborg-m-100-m-200
+    name: "M-100 / M-200 (Выборг)"
+    category: "Выборгский район ЛО"
+    speed_mbps: 200
+    speed_options_mbps: [100, 200]
+    price_month: 700
+    promo: null
+    subscriptions:
+      - {days: 90,  price_month: 650, one_time_payment: 1950}
+      - {days: 180, price_month: 600, one_time_payment: 3600}
+      - {days: 365, price_month: 550, one_time_payment: 6600}
+    price_after_promo: 700
+    price_per_day: 30
+    includes: ["Цифровое ТВ (22 федеральных канала)", "Внешний IP-адрес"]
+    external_ip: true
+    connection_fee: 250
+    availability: "Выборгский район ЛО; для PON нужна аренда или покупка PON-терминала"
+    source_url: "https://skynet.ru/vyborg/m-100-p-200/"
+    fetched_at: "2026-11-27"
+
+  - id: vyborg-m-400
+    name: "M-400 (Выборг)"
+    category: "Выборгский район ЛО"
+    speed_mbps: 400
+    price_month: 800
+    promo: null                 # бейдж «скидка 30%» на /vyborg/ = абонемент 365 дней (650)
+    subscriptions:
+      - {days: 90,  price_month: 750, one_time_payment: 2250}
+      - {days: 180, price_month: 700, one_time_payment: 4200}
+      - {days: 365, price_month: 650, one_time_payment: 7800}
+    price_after_promo: 800
+    price_per_day: 80
+    includes: ["Цифровое ТВ (22 федеральных канала)", "Внешний IP-адрес"]
+    external_ip: true
+    connection_fee: 250
+    availability: "Выборгский район ЛО; для PON нужна аренда или покупка PON-терминала"
+    source_url: "https://skynet.ru/vyborg/m-400/"
+    fetched_at: "2026-11-27"
+
+equipment:
+  # Аренда/рассрочка Wi-Fi-роутеров на сайте не найдены — только покупка.
+  - id: cudy-wr3000
+    name: "Wi-Fi роутер Cudy WR3000"
+    type: "роутер"
+    max_wired_mbps: 1000        # 4 LAN 10/100/1000 BASE-T
+    wifi: "Wi-Fi 6 (802.11ax), 2,4 + 5 ГГц, MU-MIMO, Beamforming, OFDMA, WPA3"
+    ports: "4 гигабитных порта Ethernet"
+    buy_price: 3500
+    rent_month: null            # не найдено на странице
+    installment: null           # не найдено на странице
+    source_url: "https://skynet.ru/internet/oborudovanie/Cudy-WR3000/"
+    fetched_at: "2026-11-27"
+
+  - id: cudy-m3000-1pack
+    name: "CUDY M3000 (1-Pack) Mesh-система Wi-Fi 6 AX3000"
+    type: "mesh-роутер"
+    max_wired_mbps: 2500        # порт WAN 2,5 Гбит/с; порт LAN 1 Гбит/с
+    wifi: "Wi-Fi 6 AX3000, 5 ГГц до 2402 Мбит/с + 2,4 ГГц до 574 Мбит/с, до 200 подключений"
+    ports: "WAN 2,5 Гбит/с + LAN 1 Гбит/с"
+    buy_price: 4500
+    rent_month: null            # не найдено на странице
+    installment: null           # не найдено на странице
+    source_url: "https://skynet.ru/internet/oborudovanie/CUDY-M3000-(1-Pack)-Mesh-sistema-Wi-Fi-6-AX3000/"
+    fetched_at: "2026-11-27"
+
+  - id: tp-link-deco-m4-3pack
+    name: "Mesh роутер TP-Link Deco M4 (3 шт.)"
+    type: "mesh-система"
+    max_wired_mbps: 1000        # интерфейсы 10/100/1000BASE-TX
+    wifi: "Wi-Fi 5 (802.11ac), 5 ГГц до 867 Мбит/с + 2,4 ГГц до 300 Мбит/с, до 100 подключений"
+    buy_price: 16000
+    rent_month: null            # не найдено на странице
+    installment: null           # не найдено на странице
+    note: "Покрытие квартиры до 120 м²; реальная скорость по Wi-Fi около 500–600 Мбит/с; модули рекомендуется соединять проводом"
+    source_url: "https://skynet.ru/internet/oborudovanie/mesh-tp-link-deco-m4-3/"
+    fetched_at: "2026-11-27"
+
+  - id: tp-link-deco-m4-promo-card
+    name: "TP-Link Deco M4 (Mesh) — карточка на странице акции"
+    type: "mesh-система"
+    max_wired_mbps: null        # не найдено на странице
+    wifi: "Wi-Fi 5, бесшовный роуминг, до 100 подключений (количество модулей в комплекте не указано)"
+    buy_price: 11000
+    rent_month: null            # не найдено на странице
+    installment: null           # не найдено на странице
+    note: "Цена 11 000 ₽ указана только на /internet/promo-2/; ссылка ведёт на /internet/oborudovanie/tp-link-deco-m4-2/, которая отдаёт 404; в каталоге оборудования этой позиции нет"
+    source_url: "https://skynet.ru/internet/promo-2/"
+    fetched_at: "2026-11-27"
+
+  - id: eltex-ntu-1l
+    name: "Абонентский терминал (ONT) Eltex NTU-1L"
+    type: "PON-терминал"
+    max_wired_mbps: 1000        # 1 порт Ethernet 10/100/1000 (GPON: до 2488/1244 Мбит/с)
+    wifi: "нет (без Wi-Fi)"
+    buy_price: 1800
+    rent_month: 100             # «Стоимость в месяц — 100 руб/мес»
+    installment: null           # не найдено на странице
+    note: "Для подключения по GPON (частный сектор / PON); на /vyborg/ — «требуется аренда или покупка PON терминала»"
+    source_url: "https://skynet.ru/internet/oborudovanie/ONU-Eltex-viborg/"
+    fetched_at: "2026-11-27"
+
+  - id: cudy-gs105
+    name: "Коммутатор Cudy (GS105, 5 портов, неуправляемый)"
+    type: "коммутатор"
+    max_wired_mbps: 1000        # «Коммутатор Гигабитный Cudy GS105» в прайсе формы заявки
+    wifi: "нет"
+    buy_price: 1200
+    rent_month: null
+    installment: null
+    note: "В карусели на страницах тарифов ещё показан «Коммутатор TP-Link» за 1000 руб. — в каталоге его нет (вероятно, устаревший блок)"
+    source_url: "https://skynet.ru/internet/oborudovanie/kommutator-cudy/"
+    fetched_at: "2026-11-27"
+
+  - id: powerline-tenda-ph6
+    name: "PowerLine Tenda PH6"
+    type: "PowerLine-адаптер"
+    max_wired_mbps: 1000        # до 1000 Мбит/с по электросети (как правило ниже)
+    wifi: "нет"
+    buy_price: 1750             # за 1 шт., минимальный комплект — 2 шт.
+    rent_month: null
+    installment: null
+    source_url: "https://skynet.ru/internet/oborudovanie/powerline-tenda-ph6/"
+    fetched_at: "2026-11-27"
+
+  - id: powerline-tp-link-av600
+    name: "PowerLine TP-Link AV600"
+    type: "PowerLine-адаптер"
+    max_wired_mbps: 600
+    wifi: "нет"
+    buy_price: 1750             # за 1 шт., минимальный комплект — 2 шт.
+    rent_month: null
+    installment: null
+    source_url: "https://skynet.ru/internet/oborudovanie/powerline-tp-link-av600/"
+    fetched_at: "2026-11-27"
+
+  - id: tvip-s-710
+    name: "ТВ-приставка TVIP S-710 (4K)"
+    type: "IPTV-приставка"
+    max_wired_mbps: null        # не найдено на странице
+    wifi: "нет (только кабельное подключение)"
+    buy_price: 3600
+    rent_month: null
+    installment: "360 руб/мес × 12 месяцев; списание ежемесячно в дату подписания акта приёма-передачи; только для граждан РФ с постоянной регистрацией в СПб и ЛО"
+    source_url: "https://skynet.ru/tv/kak-smotret-tv/cifrovoe-tv-na-televizore/tv-pristavka-s-710/"
+    fetched_at: "2026-11-27"
+
+  - id: tvip-s-705
+    name: "ТВ-приставка TVIP S-705 (4K + Wi-Fi)"
+    type: "IPTV-приставка"
+    max_wired_mbps: null        # не найдено на странице
+    wifi: "Wi-Fi 802.11 b/g/n/ac, 2,4/5 ГГц; Bluetooth-пульт"
+    buy_price: 4700
+    rent_month: null
+    installment: null           # не найдено на странице
+    source_url: "https://skynet.ru/tv/kak-smotret-tv/cifrovoe-tv-na-televizore/tv-pristavka-s-705/"
+    fetched_at: "2026-11-27"
+
+services:
+  # ---------- ТВ ----------
+  - id: tv-tarif-media
+    name: "ТВ-тариф «Медиа» (ТВ + ИВИ)"
+    price: 250                  # руб/мес
+    conditions: "Абонементы: 90 дней — 230 руб/мес (690 разово), 180 дней — 210 руб/мес (1260), 365 дней — 187 руб/мес (2280). Более 60 каналов + подписка ИВИ; у кого уже есть ИВИ — оплаченный период сохраняется."
+    source_url: "https://skynet.ru/tv/pakety/tarif-media/"
+    fetched_at: "2026-11-27"
+  - id: tv-tarif-hochutv-hd
+    name: "ТВ-тариф «ХочуТВ HD»"
+    price: 300                  # руб/мес
+    conditions: "3 пакета: Базовый + Кино + Медиа (без ИВИ); 135 каналов, 72 в HD (в условиях — «более 140 каналов, более 60 в HD»)"
+    source_url: "https://skynet.ru/tv/pakety/tarif-hochutv-hd/"
+    fetched_at: "2026-11-27"
+  - {id: tv-paket-bazovyj, name: "ТВ-пакет «Базовый» (56 каналов)", price: 150, conditions: "руб/мес, только для абонентов SkyNet", source_url: "https://skynet.ru/tv/pakety/tv-paket-bazovyj/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-kino, name: "ТВ-пакет «Кино» (9 каналов)", price: 80, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-detskij, name: "ТВ-пакет «Детский» (7 каналов)", price: 100, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-dikiy, name: "ТВ-пакет «Дикий» (2 канала)", price: 99, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-sng, name: "ТВ-пакет «СНГ» (3 канала)", price: 100, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-strim-tv, name: "ТВ-пакет «Стрим ТВ HD» (9 каналов)", price: 120, conditions: "руб/мес; ВНИМАНИЕ: в карусели на страницах интернет-тарифов указано 60 руб/мес", source_url: "https://skynet.ru/tv/pakety/tv-paket-strim-tv/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-dlya-vzroslyh, name: "ТВ-пакет «Для взрослых» (6 каналов)", price: 149, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-sport, name: "ТВ-пакет «Спорт»", price: 60, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/tv-paket-sport/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-premium-futbol, name: "ТВ-пакет «Премиум Футбол»", price: 380, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/tv-paket-premium-futbol/", fetched_at: "2026-11-27"}
+  - {id: tv-paket-match-premer, name: "ТВ-пакет «Матч Премьер»", price: 299, conditions: "руб/мес", source_url: "https://skynet.ru/tv/pakety/tv-paket-match-premer/", fetched_at: "2026-11-27"}
+
+  # ---------- Бонусы / акции ----------
+  - id: bonus-za-perehod
+    name: "Бонус за переход от другого провайдера"
+    price: "бонус 500 руб. на счёт"
+    conditions: "Только новые абоненты и только НЕакционные тарифы; при подключении показать монтажникам действующий договор с другим оператором на те же ФИО и адрес; первый платёж не менее 1000 ₽; активировать в ЛК («Акции» → «Получить подарок») в течение 30 дней; не суммируется с другими акциями"
+    source_url: "https://skynet.ru/internet/dopolnitelnye-servisy/bonus-za-perehod/"
+    fetched_at: "2026-11-27"
+  - id: podklyuchi-druga
+    name: "Подключи друга — получи бонус"
+    price: "бонус 500 руб. на счёт"
+    conditions: "Для всех абонентов; друг вносит первый платёж не менее 1000 ₽ и указывает ID пригласившего в ЛК в течение 10 дней; заявка через сайт или колл-центр"
+    source_url: "https://skynet.ru/internet/dopolnitelnye-servisy/podklyuchi-druga/"
+    fetched_at: "2026-11-27"
+
+  # ---------- Доп. сервисы ----------
+  - {id: kontrol-vremeni, name: "Контроль времени (ограничение доступа по расписанию)", price: "29 руб/мес", conditions: "Подключение бесплатно; автопродление; при деактивации внутри периода деньги не возвращаются", source_url: "https://skynet.ru/internet/dopolnitelnye-servisy/kontrol-vremeni/", fetched_at: "2026-11-27"}
+  - {id: domennoe-imya, name: "Доменное имя (вида Ivanov.sknt.ru)", price: "50 руб. разово + 12 руб/мес", conditions: "Только при действующем «Доступе в интернет»", source_url: "https://skynet.ru/internet/dopolnitelnye-servisy/domennoe-imya/", fetched_at: "2026-11-27"}
+  - {id: dns-hosting, name: "DNS-хостинг", price: "бесплатно", conditions: "Для уже купленного домена; DNS-серверы SkyNet 93.100.1.66 и 94.19.255.12", source_url: "https://skynet.ru/internet/dopolnitelnye-servisy/dns-hosting/", fetched_at: "2026-11-27"}
+  - {id: sms-chek, name: "SMS-чек (уведомление о зачислении платежа)", price: "50 руб/год", conditions: "Подключение бесплатно, вкл./выкл. в ЛК", source_url: "https://skynet.ru/internet/dopolnitelnye-servisy/sms-chek/", fetched_at: "2026-11-27"}
+  - {id: otlozhennyj-platezh, name: "Отложенный платёж", price: "на 1 день — цена не указана; на 5 дней — 30 руб.", conditions: "Возобновляет доступ на 24 часа или 5 суток; активация в ЛК или через контакт-центр; повторно — только после погашения долга", source_url: "https://skynet.ru/metody-oplaty/otlozhennyj-platezh/", fetched_at: "2026-11-27"}
+  - {id: avtoplatezh, name: "Автоплатёж (автопополнение с банковской карты)", price: "цена не указана", conditions: "Работает даже при отрицательном балансе; SMS накануне и в день списания", source_url: "https://skynet.ru/metody-oplaty/avtoplatezh/", fetched_at: "2026-11-27"}
+  - id: vneshnij-ip
+    name: "Внешний IP-адрес"
+    price: null                 # отдельная цена не найдена на сайте
+    conditions: "Входит в тарифы Хочу СкайНэт 400/1000, T-100 Pro, T-400/T-500, T-800/T-1000, Кантри Pro, M-100/200, M-400; на странице акции: «есть бесплатный внешний IP на тарифах»; сменить IP можно в ЛК, раздел «Интернет». Статический IP как отдельная услуга не найден."
+    source_url: "https://skynet.ru/internet/promo-2/"
+    fetched_at: "2026-11-27"
+  - id: tarif-v-kvartire-remont
+    name: "Тариф «В квартире ремонт» (линия без интернета, 0 Мбит/с)"
+    price: "50 руб/мес"
+    conditions: "Активация — внесение 1250 ₽; подключение 450 ₽ + 250 ₽ работа техника + 50 ₽ первый месяц; далее 50 ₽/мес за обслуживание линии; потом можно перейти на другой тариф в ЛК, в т.ч. акционный; заморозка тарифа не предусмотрена; восьмижильный кабель +1950 ₽"
+    source_url: "https://skynet.ru/internet/tarify/remont/"
+    fetched_at: "2026-11-27"
+  - id: dobrovolnaya-blokirovka
+    name: "Добровольная блокировка доступа по заявлению абонента"
+    price: null                 # не найдено на сайте
+    conditions: "Отдельной страницы/цены нет. В условиях «Абонемента» сказано: при блокировке доступа по заявлению абонента срок абонемента не прерывается и не продлевается. На тарифе «В квартире ремонт» заморозка не предусмотрена."
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-400-t-500/"
+    fetched_at: "2026-11-27"
+  - id: antivirus-kaspersky
+    name: "Антивирус Kaspersky (линейка)"
+    price: "от 119 руб/мес"
+    conditions: "Kaspersky Standard Mobile 1 устр. — 119/мес; Kaspersky Safe Kids — 149/мес (1399/год); Who Calls — 149/мес; Kaspersky Standard 3 устр. — 299/мес (2749/год); Kaspersky Plus + Who Calls: 1 устр. 299/мес (2749/год), 3 устр. 319/мес (3124/год). Только для абонентов SkyNet"
+    source_url: "https://skynet.ru/internet/antivirusnaya-zaschita/kaspersky/"
+    fetched_at: "2026-11-27"
+  - id: antivirus-eset
+    name: "Антивирус ESET"
+    price: "от 99 руб/мес"
+    conditions: "ESET Антивирус — 99 руб/мес (12 мес — 990), единая лицензия на 3 компьютера; ESET Internet Security — 149 руб/мес (12 мес — 1490)"
+    source_url: "https://skynet.ru/internet/antivirusnaya-zaschita/eset/"
+    fetched_at: "2026-11-27"
+  - id: telefoniya
+    name: "Домашняя телефония"
+    price: "«Повременный» 250 руб/мес; «Городской» 500 руб/мес"
+    conditions: "Повременный: городские 0,54 руб/мин, мобильные 2,56 руб/мин. Городской: 1000 мин/мес на городские, мобильные 2,56 руб/мин. Городской номер — 3000 руб. Для заказа внести 3000 руб. + минимум 500 руб. абонплаты; подключение 2–5 дней"
+    source_url: "https://skynet.ru/telefoniya/"
+    fetched_at: "2026-11-27"
+
+facts:
+  - text: "Акционные тарифы «Хочу СкайНэт 100/400/1000» доступны только новым абонентам, только для ранее неподключённых квартир и по ограниченному списку адресов; не суммируются с другими акциями; доступны для подключения по 30.11.2026."
+    source_url: "https://skynet.ru/internet/tarify/hochu-skynet-100/"
+    fetched_at: "2026-11-27"
+  - text: "Цена «Хочу СкайНэт» — это единоразовая активация за промо-период: 100 Мбит/с — 1300 руб. на 120 дней (=325 руб/мес), 400 Мбит/с — 2300 руб. на 120 дней (=575 руб/мес), 1000 Мбит/с — 1800 руб. на 100 дней (=540 руб/мес). ИВИ и ТВ в составе — 30 дней. Цена после окончания периода на сайте не указана."
+    source_url: "https://skynet.ru/internet/tarify/"
+    fetched_at: "2026-11-27"
+  - text: "Для тарифов T-*: скорость определяется индивидуально в зависимости от адреса подключения и технологии (Ethernet/PON); услуга доступна по ограниченному списку адресов."
+    source_url: "https://skynet.ru/internet/tarify/"
+    fetched_at: "2026-11-27"
+  - text: "Цены «от …» на карточках T-* в /internet/tarify/ (700 / 850 / 1000 руб/мес) — это цена абонемента на 365 дней; помесячная цена без абонемента: T-100/T-250 — 850, T-400/T-500 — 1700, T-800/T-1000 — 2000 руб/мес. Бейдж «скидка 50%» относится к абонементу."
+    source_url: "https://skynet.ru/internet/tarify/"
+    fetched_at: "2026-11-27"
+  - text: "РАСХОЖДЕНИЕ: на странице акции /internet/promo-2/ указаны другие «от»-цены: T-100/T-250 — от 600 ₽, T-400/T-500 — от 750 ₽, T-100 PRO — от 600 ₽, T-800/T-1000 — от 900 ₽ (на /internet/tarify/ и страницах тарифов — 700/850/1000)."
+    source_url: "https://skynet.ru/internet/promo-2/"
+    fetched_at: "2026-11-27"
+  - text: "Правила списания (T-*, Кантри, M-*): отчётный период 30 дней, абонплата списывается в первый день периода; при недостатке средств — посуточно по стоимости одного дня; если баланс отрицательный 10 дней — автоматическая заморозка счёта. 1 месяц = 30 календарных дней."
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-100-t-100-pro-t-250/"
+    fetched_at: "2026-11-27"
+  - text: "«Абонемент» (90/180/365 дней): оплачивается разово с лицевого счёта, после внесения денег абонент сам активирует его в Личном кабинете; после оплаты на счёте должно остаться больше 0 руб.; при досрочном прекращении — перерасчёт по базовому тарифу."
+    source_url: "https://skynet.ru/internet/tarify/tarif-internet-t-400-t-500/"
+    fetched_at: "2026-11-27"
+  - text: "Частный дом: подключение к сети 1000 руб. при оплате тарифа от 90 дней, 3000 руб. при месячном тарифе; для Выборгского района ЛО — отдельные тарифы, подключение частного сектора 5000 руб. Если оптической сети в посёлке нет — предлагают связаться для строительства."
+    source_url: "https://skynet.ru/internet-v-chastnyj-dom/"
+    fetched_at: "2026-11-27"
+  - text: "Подключение: заявка на сайте (форма из 8 шагов: проверка адреса, телефон) или по телефону +7 (812) 386-20-20; монтажник приходит в выбранное время, подписывает договор и подключает; при себе нужен паспорт."
+    source_url: "https://skynet.ru/internet/promo-2/"
+    fetched_at: "2026-11-27"
+  - text: "Роутер: бесплатно настраивают роутер абонента, бесплатно подбирают оборудование; «не заставляем покупать наш роутер», нет скрытых платежей. Оборудование только покупается (кроме ONT Eltex — аренда 100 руб/мес, и TVIP S-710 — рассрочка 360 руб × 12 мес)."
+    source_url: "https://skynet.ru/internet/promo-2/"
+    fetched_at: "2026-11-27"
+  - text: "Старые роутеры (стандарт N/G, N300, старше 5 лет или ниже AX3000, напр. D-Link DIR615/DIR300, TP-Link WR740N/WR850N) использовать не рекомендуется; рекомендуют Wi-Fi 6 или Wi-Fi 7."
+    source_url: "https://skynet.ru/internet/oborudovanie/old-router/"
+    fetched_at: "2026-11-27"
+  - text: "Способы оплаты: Система быстрых платежей (QR) и банковская карта (шлюз ПАО Сбербанк, МИР/Visa/MasterCard/JCB), сумма от 10 до 25 000 руб.; автоплатёж; отложенный платёж; оплата через МТС. Без комиссии — на сайте и в Личном кабинете; в банкоматах/терминалах может быть комиссия."
+    source_url: "https://skynet.ru/metody-oplaty/"
+    fetched_at: "2026-11-27"
+  - text: "Измеренная скорость может быть до 6% ниже тарифной из-за служебных данных протоколов; скорость гарантируется в пределах сети SkyNet."
+    source_url: "https://skynet.ru/vopros-otvet/populyarnye/"
+    fetched_at: "2026-11-27"
+  - text: "Сменить тариф можно в Личном кабинете (раздел «Интернет»: тариф и период оплаты). Устаревшие тарифы — в архиве (PDF); подключение на них невозможно, обслуживание продолжается, абонементы по ним не предоставляются."
+    source_url: "https://skynet.ru/o-kompanii/arhiv-tarifov/"
+    fetched_at: "2026-11-27"
+  - text: "Для ТВ на экране телевизора нужна IPTV-приставка; на смартфоне/планшете/ПК — через портал (start.sknt.ru / tv.skynet.ru)."
+    source_url: "https://skynet.ru/vopros-otvet/populyarnye/"
+    fetched_at: "2026-11-27"
+  - text: "Закрыты входящие из интернета порты 68 (DHCP), 135, 137, 138, 139 (NetBIOS), 445 (Microsoft-DS) и 53/UDP."
+    source_url: "https://skynet.ru/vopros-otvet/"
+    fetched_at: "2026-11-27"
+  - text: "Контакты: +7 (812) 386-20-20 (контакт-центр 24/7), онлайн-чат, info@skynet.ru."
+    source_url: "https://skynet.ru/internet/tarify/"
+    fetched_at: "2026-11-27"

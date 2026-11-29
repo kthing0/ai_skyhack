@@ -1,0 +1,25 @@
+openai>=1.40
+python-dotenv>=1.0
+pyyaml>=6.0
+numpy>=1.26
+streamlit>=1.50
+# Распознавание речи (локально, CPU) и разделение говорящих по голосу
+faster-whisper>=1.2
+torch>=2.2
+torchaudio>=2.2
+speechbrain>=1.0
+# Второй движок распознавания GigaAM-v3: перепроверка несловарных слов (и опция --asr gigaam)
+onnx-asr[cpu,hub]>=0.12
+# Словарь русского языка для поиска сомнительных слов
+pymorphy3>=2.0
+# Тесты
+pytest>=8
+# GigaChat — модель разбора по умолчанию (LLM_PROFILE=gigachat)
+gigachat>=0.2
+# Claude через API-ключ (LLM_PROFILE=claude + ANTHROPIC_API_KEY)
+anthropic>=2.0
+
+# REST API без интерфейса (Swagger: http://localhost:8000/docs)
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9

@@ -1,0 +1,17 @@
+# контекст сборки: только код, чек-листы, справочник; данные, модели, записи и секреты — тома/переменные при запуске
+.venv
+.cache
+.git
+.env
+data/calls
+data/asr_cache*
+data/decisions.jsonl
+data/raw_skynet
+calls
+calls_mentor
+data_mentor
+docs
+eval/data/audio
+eval/reports
+**/__pycache__
+**/*.mp3

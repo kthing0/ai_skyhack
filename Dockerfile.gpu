@@ -1,0 +1,20 @@
+# Конвейер для сервера с NVIDIA GPU: распознавание на CUDA (faster-whisper / CTranslate2 требует CUDA 12 + cuDNN 9).
+# НЕ проверялся на этом ноутбуке (нет NVIDIA GPU) — проверить на сервере пилота: docker compose --profile gpu run --rm worker-gpu
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends python3.11 python3-pip ffmpeg \
+    && ln -sf /usr/bin/python3.11 /usr/local/bin/python && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements.txt .
+RUN python -m pip install --no-cache-dir -r requirements.txt
+
+COPY app app
+COPY scripts scripts
+COPY eval eval
+COPY checklists checklists
+COPY data/skynet_tariffs.yaml data/training_assumptions.yaml data/
+COPY vendor vendor
+
+ENV PYTHONUNBUFFERED=1 QA_DATA_DIR=/data HF_HOME=/models ASR_DEVICE=cuda
+VOLUME ["/data", "/calls", "/models"]
+CMD ["python", "-m", "scripts.process_calls", "--src", "/calls", "--skip-existing", "--checklist", "checklists/skynet_mentor.yaml"]

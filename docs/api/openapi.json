@@ -1,0 +1,1123 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "SkyNet Signal · разбор звонков",
+  "description": "Агент разбирает звонок отдела продаж по чек-листу ментора SkyNet: для каждого замечания — реплика, момент записи и основание. Руководитель подтверждает, уточняет или снимает замечание; решения сохраняются в журнал и попадают в обратную связь сотруднику.\n\n**Типовой сценарий без интерфейса:** `POST /calls/analyze` (текст диалога) или `POST /calls/upload` (запись) → `GET /calls/{employee}/{call}` (замечания) → `POST …/findings/{id}/decision` (решение) → `GET …/feedback` (итоговый разбор для сотрудника).\n\nМодель разбора задаётся `LLM_PROFILE` в `.env` (gigachat | claude | local). Оценку считает код по весам пунктов чек-листа.",
+  "version": "14"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "tags": [
+     "Служебное"
+    ],
+    "summary": "Сервис жив",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/checklist": {
+   "get": {
+    "tags": [
+     "Служебное"
+    ],
+    "summary": "Пункты чек-листа ментора (ID, название, критичность, вес)",
+    "operationId": "checklist_checklist_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array",
+         "title": "Response Checklist Checklist Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls": {
+   "get": {
+    "tags": [
+     "Звонки"
+    ],
+    "summary": "Список звонков с фильтрами и страницами",
+    "operationId": "list_calls_calls_get",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "Критично",
+          "Внимание",
+          "Норма"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "pending_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Только звонки, где ждут решения руководителя",
+       "default": false,
+       "title": "Pending Only"
+      },
+      "description": "Только звонки, где ждут решения руководителя"
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Поиск по выжимке и замечаниям",
+       "title": "Q"
+      },
+      "description": "Поиск по выжимке и замечаниям"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CallSummary"
+         },
+         "title": "Response List Calls Calls Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/analyze": {
+   "post": {
+    "tags": [
+     "Звонки"
+    ],
+    "summary": "Разобрать текстовый диалог с ролями (учебный диалог)",
+    "operationId": "analyze_calls_analyze_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Analyze Calls Analyze Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/upload": {
+   "post": {
+    "tags": [
+     "Звонки"
+    ],
+    "summary": "Загрузить запись (mp3/wav/m4a/ogg) или текст (.txt/.json) и разобрать",
+    "operationId": "upload_calls_upload_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_calls_upload_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Upload Calls Upload Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/{employee}/{call}": {
+   "get": {
+    "tags": [
+     "Звонки"
+    ],
+    "summary": "Полный разбор: реплики, замечания с основанием, чек-лист, пары «вопрос → ответ»",
+    "operationId": "get_call_calls__employee___call__get",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "call",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Call"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Call Calls  Employee   Call  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/{employee}/{call}/feedback": {
+   "get": {
+    "tags": [
+     "Звонки"
+    ],
+    "summary": "Итоговый разбор для сотрудника: только подтверждённые/уточнённые замечания, снятые не попадают",
+    "operationId": "call_feedback_calls__employee___call__feedback_get",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "call",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Call"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Call Feedback Calls  Employee   Call  Feedback Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/{employee}/{call}/findings/{finding_id}/decision": {
+   "post": {
+    "tags": [
+     "Решения руководителя"
+    ],
+    "summary": "Подтвердить / уточнить / снять замечание; цвет и оценка пересчитываются, решение — в журнал",
+    "operationId": "decide_calls__employee___call__findings__finding_id__decision_post",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "call",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Call"
+      }
+     },
+     {
+      "name": "finding_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Finding Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Decide Calls  Employee   Call  Findings  Finding Id  Decision Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/{employee}/{call}/findings": {
+   "post": {
+    "tags": [
+     "Решения руководителя"
+    ],
+    "summary": "Добавить своё замечание (агент пропустил) — учитывается как пропуск агента в паспорте доверия",
+    "operationId": "add_finding_calls__employee___call__findings_post",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "call",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Call"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ManagerFinding"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Add Finding Calls  Employee   Call  Findings Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calls/{employee}/{call}/notes": {
+   "post": {
+    "tags": [
+     "Решения руководителя"
+    ],
+    "summary": "Заметка руководителя на таймкоде (работа над ошибками); на оценку не влияет",
+    "operationId": "add_note_calls__employee___call__notes_post",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "call",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Call"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Note"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Add Note Calls  Employee   Call  Notes Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/decisions": {
+   "get": {
+    "tags": [
+     "Решения руководителя"
+    ],
+    "summary": "Журнал решений руководителя",
+    "operationId": "decisions_decisions_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Decisions Decisions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/trust": {
+   "get": {
+    "tags": [
+     "Решения руководителя"
+    ],
+    "summary": "Паспорт доверия: точность агента по пунктам по решениям руководителя",
+    "operationId": "trust_trust_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Trust Trust Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/employees": {
+   "get": {
+    "tags": [
+     "Сотрудники"
+    ],
+    "summary": "Сотрудники: ID, звонков, ждут решения, средняя оценка",
+    "operationId": "employees_employees_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array",
+         "title": "Response Employees Employees Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/employees/{employee}/feedback": {
+   "get": {
+    "tags": [
+     "Сотрудники"
+    ],
+    "summary": "Сводка сотруднику за период: что получается, три частые ошибки с примером и «как сказать лучше»",
+    "operationId": "employee_feedback_employees__employee__feedback_get",
+    "parameters": [
+     {
+      "name": "employee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Employee"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     },
+     {
+      "name": "only_confirmed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Только замечания, подтверждённые руководителем",
+       "default": false,
+       "title": "Only Confirmed"
+      },
+      "description": "Только замечания, подтверждённые руководителем"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/plain": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AnalyzeRequest": {
+    "properties": {
+     "employee": {
+      "type": "string",
+      "title": "Employee",
+      "description": "Папка сотрудника (slug), например petrov; новый — будет создан",
+      "examples": [
+       "petrov"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Имя звонка (латиница/цифры), например 2026-11-29_1015_lead42",
+      "default": "api_call",
+      "examples": [
+       "2026-11-29_1015_lead42"
+      ]
+     },
+     "dialog": {
+      "type": "string",
+      "title": "Dialog",
+      "description": "Диалог с ролями: строки «Оператор: …» / «Клиент: …»",
+      "examples": [
+       "Оператор: Добрый день, компания SkyNet, меня зовут Анна.\nКлиент: Здравствуйте, сколько стоит интернет?\nОператор: «Хочу СкайНэт 400» — 2300 рублей на 120 дней, после — T-400, 1700 в месяц.\nКлиент: А после акции столько же?\nОператор: Давайте оформим заявку.\nКлиент: Хорошо."
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "employee",
+     "dialog"
+    ],
+    "title": "AnalyzeRequest"
+   },
+   "Body_upload_calls_upload_post": {
+    "properties": {
+     "employee": {
+      "type": "string",
+      "title": "Employee",
+      "description": "Папка сотрудника, например petrov"
+     },
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "employee",
+     "file"
+    ],
+    "title": "Body_upload_calls_upload_post"
+   },
+   "CallSummary": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "examples": [
+       "petrov/2026-11-26_1205_s05"
+      ]
+     },
+     "record_name": {
+      "type": "string",
+      "title": "Record Name",
+      "description": "Имя записи в стиле АТС: ID оператора-дата-время-ID звонка",
+      "examples": [
+       "OP112-20261126-120500-s05"
+      ]
+     },
+     "employee": {
+      "type": "string",
+      "title": "Employee"
+     },
+     "employee_name": {
+      "type": "string",
+      "title": "Employee Name"
+     },
+     "when": {
+      "type": "string",
+      "title": "When",
+      "examples": [
+       "26.11.2026 12:05"
+      ]
+     },
+     "duration_sec": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Sec"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "Критично",
+       "Внимание",
+       "Норма"
+      ],
+      "title": "Status"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score",
+      "description": "0–10, считает код по весам пунктов чек-листа (критичный пункт — 2 балла, некритичный — 1; есть критичное замечание — не выше 3,0)"
+     },
+     "pending": {
+      "type": "integer",
+      "title": "Pending",
+      "description": "Замечаний, ждущих решения руководителя"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "record_name",
+     "employee",
+     "employee_name",
+     "when",
+     "duration_sec",
+     "status",
+     "score",
+     "pending"
+    ],
+    "title": "CallSummary"
+   },
+   "Decision": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "confirmed",
+       "edited",
+       "rejected"
+      ],
+      "title": "Action",
+      "description": "confirmed — верно, edited — уточнить, rejected — снять"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment",
+      "description": "Комментарий руководителя (что обсудить с сотрудником, почему снято)",
+      "default": ""
+     },
+     "severity": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "critical",
+         "minor"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Severity",
+      "description": "Только для edited: новая критичность"
+     },
+     "why": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Why",
+      "description": "Только для edited: новая формулировка замечания"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "Decision"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "ManagerFinding": {
+    "properties": {
+     "turn": {
+      "type": "integer",
+      "title": "Turn",
+      "description": "Номер реплики (поле idx в turns)"
+     },
+     "criterion": {
+      "type": "string",
+      "title": "Criterion",
+      "description": "ID пункта чек-листа, см. GET /checklist",
+      "examples": [
+       "summary"
+      ]
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "critical",
+       "minor"
+      ],
+      "title": "Severity",
+      "default": "minor"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment",
+      "description": "Что не так"
+     }
+    },
+    "type": "object",
+    "required": [
+     "turn",
+     "criterion",
+     "comment"
+    ],
+    "title": "ManagerFinding"
+   },
+   "Note": {
+    "properties": {
+     "t": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "T",
+      "description": "Момент записи, секунды"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Text",
+      "examples": [
+       "Назовите цену после акции до согласия клиента"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "t",
+     "text"
+    ],
+    "title": "Note"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ },
+ "tags": [
+  {
+   "name": "Звонки"
+  },
+  {
+   "name": "Решения руководителя"
+  },
+  {
+   "name": "Сотрудники"
+  },
+  {
+   "name": "Служебное"
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "release": "gigachat-v14",
+ "dataset": "36 написанных диалогов отдела продаж (test: 24), разметка по чек-листу",
+ "runs": 2,
+ "macro_f1": 0.918,
+ "macro_f1_ci": [
+  0.83,
+  0.98
+ ],
+ "items": {
+  "greeting": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 5
+  },
+  "needs": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 7
+  },
+  "address": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 9
+  },
+  "equipment": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 7
+  },
+  "tariff_fit": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 8
+  },
+  "price_after_promo": {
+   "precision": 1.0,
+   "recall": 0.875,
+   "f1": 0.933,
+   "support": 8
+  },
+  "objections": {
+   "precision": 0.675,
+   "recall": 0.75,
+   "f1": 0.708,
+   "support": 4
+  },
+  "next_step": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 7
+  },
+  "accurate_info": {
+   "precision": 1.0,
+   "recall": 0.875,
+   "f1": 0.933,
+   "support": 8
+  },
+  "no_rudeness": {
+   "precision": 0.75,
+   "recall": 1.0,
+   "f1": 0.857,
+   "support": 3
+  },
+  "tone": {
+   "precision": 0.833,
+   "recall": 1.0,
+   "f1": 0.909,
+   "support": 5
+  },
+  "closing": {
+   "precision": 1.0,
+   "recall": 0.75,
+   "f1": 0.857,
+   "support": 8
+  },
+  "question_answered": {
+   "precision": 0.714,
+   "recall": 0.714,
+   "f1": 0.714,
+   "support": 7
+  },
+  "no_order": {
+   "precision": 1.0,
+   "recall": 0.889,
+   "f1": 0.938,
+   "support": 9
+  }
+ },
+ "price_verified": {
+  "precision": 1.0,
+  "recall": 0.875,
+  "support": 8
+ },
+ "pairs": {
+  "problem_precision": 0.764,
+  "problem_recall": 0.722,
+  "problem_f1": 0.742,
+  "support": 9
+ }
+}

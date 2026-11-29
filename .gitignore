@@ -1,0 +1,29 @@
+.venv/
+.env
+__pycache__/
+.cache/
+.pytest_cache/
+# производные файлы
+*.player.mp3
+eval/data/audio/
+# результаты разборов и решения руководителя пересоздаются конвейером
+data/calls/
+data/decisions.jsonl
+data/asr_cache/
+# сырые копии страниц skynet.ru (13 МБ) — по ним собран data/skynet_tariffs.yaml
+data/raw_skynet/
+# Запись и расшифровка разговора с ментором, памятка организаторов — не публикуем (частный разговор, чужой документ)
+docs/*.mp3
+docs/mentor_transcript.md
+docs/*.pdf
+# записи ментора — только для локального демо
+calls/mentor/
+calls_mentor/
+data_mentor/
+docs/скрипт.txt
+docs/gigachat_api.txt
+data/archive/
+
+# заполненный шаблон организаторов — не публикуем
+docs/*.pptx
+data/inbox/
